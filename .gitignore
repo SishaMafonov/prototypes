@@ -1,4 +1,5 @@
 .gitignore
 !fool-house/.gitignore
+!twerkshop/.gitignore
 .idea
 .pnpm-store/
