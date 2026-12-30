@@ -1,54 +1,38 @@
 ---
 name: project-init
-description: Create a new independent browser project with npm, TypeScript 7+, Vite, and a static dist server.
+description: Create a new standalone browser prototype in this repository with npm, strict TypeScript and Vite. Use for new projects or InitProject requests.
 ---
 
 # Project Init
 
-Create a small, standalone browser-project scaffold. Keep it independent from every other prototype in this repository.
+## Choose a safe directory
 
-## Get a safe directory name
+Use the supplied name. If missing, ask "What should the new project directory be called?" before creating files or installing packages. Trim whitespace, replace each run of whitespace with a hyphen, and report any normalization.
 
-If the user did not supply a project name with `/project-init`, ask: `What should the new project directory be called?` Do not create files or install packages until they answer.
+Require one Windows directory segment directly under the repository root. Reject an empty name, `.`, `..`, control characters, `< > : " / \ | ? *`, a trailing period or space, and device names (case-insensitive `CON`, `PRN`, `AUX`, `NUL`, `COM1`–`COM9` and `LPT1`–`LPT9`, including extensions). Use literal paths and fail if any entry already exists there. Ask for a different name if invalid or taken. Never interpolate user input into shell code.
 
-Normalize the answer by trimming it and replacing every run of whitespace with one hyphen (`-`). Use the normalized value as the directory name and state it when it differs from the input.
+## Create the prototype
 
-Validate the normalized value as one Windows directory-name segment. Reject it and ask again if it is empty; is `.` or `..`; contains a control character or any of `< > : " / \\ | ? *`; ends with a period or space; is a reserved device name (`CON`, `PRN`, `AUX`, `NUL`, `COM1`–`COM9`, or `LPT1`–`LPT9`, including a name with one of those prefixes before a period); or would target an existing path in the repository root. Do not accept a path, nested path, or traversal component.
+Create the directory without overwriting anything. Run project commands inside it. Use npm unless the user chooses another package manager. Leave other projects, global tooling and the root lockfile untouched.
 
-## Scaffold the project
-
-Create `<repo-root>/<normalized-name>/` only after successful validation. Work inside that new directory and use npm unless the user explicitly requests a different package manager.
-
-1. Run `npm init -y`.
-2. Install development dependencies with `npm install --save-dev typescript@^7 vite http-server`.
-3. Configure these package scripts:
+1. Check Node and npm versions. Prefer a current patched Node.js LTS compatible with both tools. Record the chosen version in `.nvmrc`.
+2. Run `npm init -y`. Set `"private": true` and `"type": "module"`. Remove the generated CommonJS entry and placeholder test. Add a project `.gitignore` for `node_modules/`, `dist/` and local environment files. Check that the ignore file itself is trackable. This repository's root ignore rules may need a project-specific exception.
+3. Install stable releases with `npm install --save-dev --save-exact --ignore-scripts typescript@latest vite@latest`. Keep the project-local `package-lock.json`. Check engine warnings and audit findings before handing off.
+4. Use these scripts. Vite serves `dist/` for local previews. Keep the servers on loopback unless the user requests network access.
 
    ```json
    {
-     "dev": "vite --host 0.0.0.0",
+     "dev": "vite --host 127.0.0.1",
      "build": "tsc --noEmit && vite build",
-     "preview": "vite preview --host 0.0.0.0",
-     "serve": "http-server dist --port 1234"
+     "preview": "vite preview --host 127.0.0.1",
+     "serve": "vite preview --host 127.0.0.1 --port 1234 --strictPort"
    }
    ```
 
-   `vite` is the web bundler. `http-server` is the static server that serves the built `dist/` directory. Keep all three packages in `devDependencies`.
+5. Create a minimal responsive welcome screen without a framework. Load `/src/main.ts` as a module from `index.html`. Import `./style.css` in `src/main.ts` and render the name as text. Configure `tsconfig.json` for strict ES2022 browser code, DOM libraries, ES modules, bundler module resolution, `vite/client` types and `noEmit`.
 
-4. Add the smallest runnable TypeScript/Vite app using these files:
+## Verify and hand off
 
-   ```text
-   index.html
-   tsconfig.json
-   src/main.ts
-   src/style.css
-   ```
+Run `npm ci --ignore-scripts`, `npm run build` and `npm audit`. Smoke-test the built page with `npm run serve`. Stop any servers you started unless the user asked for a running preview. Never edit generated output by hand.
 
-   Configure TypeScript for strict browser code, ES2022, ES modules, bundler module resolution, DOM libraries, and `noEmit`. Reference `/src/main.ts` from `index.html`; have `main.ts` import `style.css` and render a minimal visible welcome message. Do not add a framework unless requested.
-
-5. Run `npm run build` to verify TypeScript and create `dist/`. Do not edit `dist/` by hand. Do not leave a dev or static-server process running unless the user asks to preview it.
-
-## Safety and handoff
-
-- Do not modify existing projects, the repository root package lock, or another project’s dependencies.
-- Do not overwrite an existing directory. If setup fails after creation, preserve the partial scaffold and report the command failure; do not delete it automatically.
-- On success, report the created directory, installed toolchain, verification result, and the commands `npm run dev` and `npm run serve` for the user to use next.
+Preserve a partial scaffold if setup fails. Report any unresolved failures, the directory, tool versions, verification results and how to use `npm run dev` and `npm run serve` after building.

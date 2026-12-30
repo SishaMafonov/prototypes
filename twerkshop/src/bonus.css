@@ -1,0 +1,314 @@
+#bonus-intro,
+#bonus-game {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  box-sizing: border-box;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
+  margin: 0;
+  border: 0;
+  overflow: hidden;
+  color: #fff7ce;
+  font-family: "Arial Black", Arial, sans-serif;
+  font-weight: 900;
+  text-align: center;
+  container-type: size;
+}
+
+#bonus-intro[open],
+#bonus-game:not([hidden]) {
+  display: grid;
+  place-items: center;
+}
+
+#bonus-intro {
+  background: radial-gradient(ellipse at center, #ffae3d8c, #6e175061 52%, #210d39bf);
+}
+
+#bonus-intro::backdrop {
+  background: #210926a6;
+  backdrop-filter: blur(5px);
+}
+
+#bonus-intro::before {
+  content: "";
+  position: absolute;
+  width: 150vmax;
+  aspect-ratio: 1;
+  background: repeating-conic-gradient(#ffdf724d 0deg 8deg, transparent 8deg 20deg);
+  mask-image: radial-gradient(closest-side, black, transparent 77%);
+  animation: party 32s linear infinite;
+}
+
+.award {
+  width: min(99cqw, 97cqh, 810px);
+  position: relative;
+  filter: drop-shadow(0 1.3vmin .5vmin #30081980);
+  animation: pop-in .48s cubic-bezier(.18, .92, .3, 1.24);
+  container-type: inline-size;
+}
+
+.award svg {
+  display: block;
+  width: 100%;
+}
+
+.bonus-cake {
+  background: url('./assets/symbols/scatter.svg') left top / 1200% 100% no-repeat;
+  aspect-ratio: 1;
+  filter: drop-shadow(0 .5vmin 0 #46112ca6);
+}
+
+.award .bonus-cake {
+  position: absolute;
+  width: 32%;
+  left: 34%;
+  top: -1%;
+  transform: rotate(-5deg);
+}
+
+#bonus-intro button {
+  font: inherit;
+  color: #fffad1;
+  background: linear-gradient(#ff8d8a, #fa2f62 44%, #da0e4c 50%, #ae0744);
+  border-radius: 2em;
+  border: .13em solid #ffd66c;
+  box-shadow: inset 0 0 0 .1em #720d37, inset 0 .18em #ffc0a0,
+    0 0 0 .1em #42112d, 0 .2em 0 .07em #66102f;
+  text-shadow: 0 .08em #7d0c36;
+  -webkit-text-stroke: .09em #690a36;
+  paint-order: stroke fill;
+  line-height: 1;
+  padding: .33em 1em .45em;
+}
+
+#bonus-intro #continue {
+  position: absolute;
+  font-size: 6.7cqw;
+  bottom: 3.8%;
+  left: 24%;
+  width: 52%;
+  min-height: 42px;
+  padding-inline: 0;
+}
+
+#continue::after {
+  content: "";
+  display: inline-block;
+  width: .43em;
+  height: .43em;
+  transform: rotate(45deg);
+  border: solid currentColor;
+  border-width: .13em .13em 0 0;
+  margin-left: .27em;
+}
+
+#bonus-intro button:hover {
+  filter: brightness(1.13);
+}
+
+#bonus-intro button:active {
+  transform: translateY(3px);
+}
+
+#bonus-game {
+  background: #59313a url('./assets/backgrounds/bonus.png') center 85% / cover no-repeat;
+  grid-template-rows: 15% 65% 10% 10%;
+  grid-template-columns: 100%;
+  animation: bonus-in .45s ease-out;
+}
+
+#bonus-game::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 52% 72%, #38102db8 0%, #46163673 54%, transparent);
+  pointer-events: none;
+}
+
+#bonus-heading {
+  position: relative;
+  height: 100%;
+  width: 23cqh;
+  margin: 0;
+  outline: none;
+  filter: drop-shadow(0 .45cqh 0 #46112ca6);
+}
+
+#bonus-heading .bonus-cake {
+  position: absolute;
+  width: 14.6cqh;
+  left: 50%;
+  top: 0;
+  transform: translateX(-50%) rotate(-4deg);
+}
+
+.bonus-label {
+  position: absolute;
+  bottom: 4%;
+  left: 50%;
+  transform: translateX(-50%) rotate(-4deg);
+  padding: .08em .85em .14em;
+  font: italic 900 3cqh/.97 "Arial Black", Arial, sans-serif;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: #fff4a8;
+  text-shadow: 0 .11em #40134b;
+  -webkit-text-stroke: .12em #40134b;
+  paint-order: stroke fill;
+  border-radius: .25em;
+  border: .09em solid #ffd956;
+  box-shadow: 0 0 0 .1em #40134b, inset 0 .1em #9cfcff;
+  background: linear-gradient(#169dc6, #2153a4 55%, #192763);
+}
+
+.play-space, .bonus-stats {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  container-type: size;
+}
+
+#bonus-reels {
+  width: min(96cqw, 157.31cqh);
+  height: auto;
+  aspect-ratio: 1032 / 656;
+}
+
+.tally {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1.55fr 1fr;
+  align-items: center;
+  width: min(93cqw, 87cqh);
+  font-size: min(3.35cqw, 3.2cqh);
+  line-height: 1.1;
+  text-transform: uppercase;
+  text-shadow: 0 .09em #44112b;
+  filter: drop-shadow(0 .38cqh .2cqh #260d27b0);
+}
+
+.tally > div {
+  padding: .22em .5em;
+  background: linear-gradient(#942549, #5c1532);
+  border: .12em solid #ffcb55;
+  border-radius: 1.4em;
+  box-shadow: 0 0 0 .11em #42112d, inset 0 .09em #ff9970;
+  container-type: inline-size;
+}
+
+.tally > :first-child { margin-right: -1.6em; padding-right: 1.8em; }
+.tally > :last-child { margin-left: -1.6em; padding-left: 1.8em; }
+.tally small {
+  display: block;
+  font: 800 max(9px, .54em)/1.1 Arial, sans-serif;
+  letter-spacing: .06em;
+  color: #ffda84;
+}
+
+.tally strong {
+  font-variant-numeric: tabular-nums;
+  font-size: min(1em, 151cqi / var(--digits, 4));
+}
+
+#collection { white-space: nowrap; }
+#cash { color: #a4fff2; }
+#collected { color: #fff199; }
+
+.tally .free-rolls {
+  position: relative;
+  z-index: 1;
+  padding: .28em .1em;
+  background: linear-gradient(#ff817e, #f6385b 45%, #db144c 50%, #af0644);
+  box-shadow: 0 0 0 .12em #42112d, inset 0 .12em #ffc0a0, inset 0 -.16em #9f0e48;
+  font-style: italic;
+  white-space: nowrap;
+  -webkit-text-stroke: .12em #620c38;
+  paint-order: stroke fill;
+}
+
+.free-rolls strong {
+  display: inline-block;
+  font-size: 1.5em;
+  min-width: 1.42em;
+  color: #fff382;
+  vertical-align: -.07em;
+}
+
+.bonus-stats dl {
+  width: min(96%, 115dvh);
+  padding: 0 .35em;
+  min-height: 0;
+  box-sizing: border-box;
+  font-size: min(4.5vw, 31cqh, 34px);
+  filter: drop-shadow(0 3px 2px #32132288);
+}
+
+.bonus-stats dd {
+  font-size: min(1em, 130cqi / var(--digits, 4));
+}
+
+.bite canvas {
+  filter: none;
+}
+
+.bonus-stats dt {
+  font-size: max(.5em, 9px);
+  letter-spacing: .03em;
+}
+
+.bite:not([hidden]) {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: #290a28a8;
+}
+
+.bite canvas {
+  width: min(99cqw, 130cqh);
+  height: auto;
+  aspect-ratio: 4 / 3;
+}
+
+@media (max-aspect-ratio: 8/5) {
+  #bonus-game {
+    background-size: min(178dvh, 119%) 100%;
+    background-position: 62% center;
+  }
+}
+
+@media (max-aspect-ratio: 6/5) {
+  #bonus-game {
+    background-image: url('./assets/backgrounds/bonus-portrait.png');
+    background-size: cover;
+    background-position: center 78%;
+  }
+}
+
+/* On phones the same drum sits over a horizontal five-item menu. */
+@media (max-aspect-ratio: 3/4) {
+  #bonus-game { grid-template-rows: 14% 68% 9% 9%; }
+  #bonus-heading .bonus-cake { width: 13cqh; }
+  #bonus-reels {
+    width: min(96cqw, 68.33cqh);
+    aspect-ratio: 656 / 960;
+  }
+  .tally { font-size: 3.75cqw; }
+  .tally small { letter-spacing: 0; }
+}
+
+@keyframes party { to { transform: rotate(360deg); } }
+@keyframes pop-in { from { opacity: 0; transform: scale(.35) rotate(-8deg); } }
+@keyframes bonus-in { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .award, #bonus-intro::before, #bonus-game { animation: none; }
+}
