@@ -2,6 +2,11 @@
 
 Newest changes come first. Keep this history updated so future agents can understand the current behavior and the decisions behind it.
 
+## 2026-12-30 — Patch development dependencies
+
+- Raise the minimum Vite version to 8.3.7 and update the lockfile to use follow-redirects 1.16.3 and ws 8.23.4. The game rules and prizes are unchanged. The current bonus RTP remains unmeasured.
+- A clean Node 24 install matched the lockfile. `npm audit` found zero vulnerabilities. All 48 Node tests and 74 Chromium cases passed, along with the production build, observer check and E2E type check.
+
 ## 2026-11-07 — Refresh the GitHub Pages build with doubled bonus prizes
 
 - Rebuild with `npm run build -- --base=/prototypes/fhouse/` and copy the generated output into `docs/fhouse`. Replace the obsolete JavaScript bundle and update the generated HTML reference. Preserve Vite's internal background lookup keys and the public `/prototypes/fhouse/` asset URLs.
