@@ -1,0 +1,132 @@
+#demo-button, #demo-picker {
+  font: italic 900 clamp(16px, min(2.2vw, 3.2dvh), 30px) "Arial Black", Arial, sans-serif;
+  color: #fff8cc;
+  border: .14em solid #ffc852;
+  box-shadow: 0 0 0 .11em #40132c, 0 .2em 0 .1em #671438, inset 0 0 0 .1em #451133;
+}
+
+#demo-button {
+  flex: none;
+  margin-right: .55em;
+  padding: .5em .84em;
+  min-height: 44px;
+  border-radius: 2em;
+  background: linear-gradient(#83fff1, #0dc5bc 43%, #059499 48%, #00697f);
+  text-shadow: 0 .11em #341632;
+  -webkit-text-stroke: .13em #341632;
+  paint-order: stroke fill;
+}
+
+#demo-button:disabled { filter: saturate(.5) brightness(.8); }
+
+@media (prefers-reduced-motion: no-preference) {
+  #demo-button:enabled {
+    animation: demo-pulse 1.4s ease-in-out infinite;
+  }
+}
+
+@keyframes demo-pulse {
+  50% { scale: 1.08; filter: brightness(1.15) drop-shadow(0 0 .34em #ffdf62); }
+}
+
+/* In portrait there is room beside Spin, above the full-width stats bar. */
+@media (max-aspect-ratio: 1/1) {
+  footer { position: relative; }
+  #demo-button {
+    position: absolute;
+    top: calc(var(--dial) / 2);
+    left: 18%;
+    translate: -50% -50%;
+    font-size: clamp(15px, 4.7vw, 28px);
+  }
+}
+
+@media (orientation: landscape) and (max-width: 500px) {
+  #demo-button { padding-inline: .52em; }
+  #demo-button:not([hidden]) + dl dt {
+    font-size: 8px;
+    letter-spacing: 0;
+  }
+}
+
+#demo-picker {
+  box-sizing: border-box;
+  width: min(91vw, 470px);
+  max-height: 91dvh;
+  padding: .9em;
+  font-size: clamp(15px, min(4.65vw, 4.85dvh), 24px);
+  text-align: center;
+  border-radius: 1.4em;
+  background: linear-gradient(#ba2855, #781745 24%, #40132f);
+}
+
+#demo-picker::backdrop {
+  background: #210926ad;
+  backdrop-filter: blur(5px);
+}
+
+#demo-title {
+  font-size: 1.28em;
+  margin: 0 1.5em .68em 0;
+  color: #ffea81;
+  -webkit-text-stroke: .13em #42112e;
+  text-shadow: 0 .12em #42112e;
+  paint-order: stroke fill;
+}
+
+#demo-picker .dismiss {
+  position: absolute;
+  right: .47em;
+  top: .39em;
+  font: bold 1.4em/1 Arial, sans-serif;
+  width: max(42px, 1.36em);
+  aspect-ratio: 1;
+  background: #751338;
+  border: .075em solid #ffc864;
+  border-radius: 50%;
+}
+
+#demo-picker [value] {
+  display: flex;
+  align-items: center;
+  gap: .55em;
+  width: 100%;
+  margin-top: .55em;
+  padding: .14em .85em .14em .3em;
+  font: inherit;
+  color: #481731;
+  background: linear-gradient(#fffef2, #ffedc3 65%, #ffd483);
+  border-radius: .85em;
+  border: .13em solid #ffc95e;
+  box-shadow: 0 0 0 .11em #41102e, 0 .18em #41102e;
+}
+
+#demo-picker [value]::before {
+  content: "";
+  width: 2.85em;
+  aspect-ratio: 1;
+  background: left center / 1200% 100% no-repeat;
+}
+
+#demo-picker [value="creamy"]::before { background-image: url('./assets/symbols/semla.svg'); }
+#demo-picker [value="codeBrown"]::before { background-image: url('./assets/symbols/chocolate-muffin.svg'); }
+#demo-picker [value="bonus"]::before { background-image: url('./assets/symbols/scatter.svg'); }
+
+#demo-picker [value]::after {
+  content: "";
+  margin-left: auto;
+  width: .44em;
+  height: .44em;
+  border: solid #bb214a;
+  border-width: .16em .16em 0 0;
+  transform: rotate(45deg);
+}
+
+#demo-picker button:hover { filter: brightness(1.08); }
+#demo-picker button:active { transform: translateY(2px); }
+#demo-picker button:focus-visible { outline-color: #69ffff; }
+
+#demo-note {
+  margin: 1.2em 0 .15em;
+  font: bold max(12px, .65em)/1.3 Arial, sans-serif;
+}

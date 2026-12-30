@@ -3,8 +3,15 @@ import wildUrl from './assets/symbols/wild.svg'
 import scatterUrl from './assets/symbols/scatter.svg'
 import croissantUrl from './assets/symbols/croissant.svg'
 import cinnamonUrl from './assets/symbols/cinnamon.svg'
+import icedCinnamonUrl from './assets/symbols/iced-cinnamon.svg'
 import muffinUrl from './assets/symbols/muffin.svg'
+import chocolateUrl from './assets/symbols/chocolate-muffin.svg'
 import semlaUrl from './assets/symbols/semla.svg'
+import chocoDonutUrl from './assets/symbols/chocolate-doughnut.svg'
+import creamDonutUrl from './assets/symbols/cream-doughnut.svg'
+import cupcakeUrl from './assets/symbols/cupcake.svg'
+import bittenUrl from './assets/symbols/bitten.svg'
+import type { Pastry } from './bonusRules'
 
 type Crop = readonly [left: number, top: number, width: number, height: number]
 type Tile = {
@@ -39,8 +46,18 @@ export const symbols = {
 export type SymbolId = keyof typeof symbols
 export const winSteps = 36
 
+// Dance strip and column in the shared reaction sheet.
+const pastries = {
+  chocoDonut: [chocoDonutUrl, 0],
+  creamDonut: [creamDonutUrl, 1],
+  chocolateMuffin: [chocolateUrl, 2],
+  cupcake: [cupcakeUrl, 3],
+  cinnamon: [cinnamonUrl, 4],
+} as const satisfies Record<Pastry, readonly [string, number]>
+
 export async function loadSprites() {
-  const sources = [atlasUrl, ...Object.values(symbols).flatMap(s => 'strip' in s ? [s.strip] : [])]
+  const sources = [atlasUrl, chocolateUrl, chocoDonutUrl, creamDonutUrl, cupcakeUrl, bittenUrl, icedCinnamonUrl,
+    ...Object.values(symbols).flatMap(s => 'strip' in s ? [s.strip] : [])]
   const sheets = new Map<string, HTMLImageElement>()
   await Promise.all(sources.map(async src => {
     const image = new Image()
@@ -52,6 +69,64 @@ export async function loadSprites() {
 }
 
 export type Sprites = Awaited<ReturnType<typeof loadSprites>>
+
+// Both strips share the same 12 poses so the icing can advance mid-dance.
+export function drawCinnamon(ctx: CanvasRenderingContext2D, sheets: Sprites, frame: number, iced: boolean) {
+  const image = sheets.get(iced ? icedCinnamonUrl : cinnamonUrl)!
+  const side = image.naturalHeight
+  ctx.drawImage(image, frame * side, 0, side, side, 0, 0, 100, 100)
+}
+
+function dance(ctx: CanvasRenderingContext2D, image: HTMLImageElement, ms: number) {
+  const side = image.naturalHeight
+  const frame = Math.floor(ms / 50) % (image.naturalWidth / side)
+  ctx.drawImage(image, frame * side, 0, side, side, -50, -50, 100, 100)
+}
+
+export function drawChocolateMuffin(ctx: CanvasRenderingContext2D, sheets: Sprites, ms: number) {
+  dance(ctx, sheets.get(chocolateUrl)!, ms)
+}
+
+// Rasterize each dance strip once. Replaying all the SVG paths for every
+// cell or at a different scale on each frame of a bite is expensive.
+const strips = new Map<Pastry, HTMLCanvasElement>()
+let closeUp: { id: Pastry, dance: HTMLCanvasElement, reaction: HTMLCanvasElement } | undefined
+
+function raster(sheets: Sprites, id: Pastry, side: number, bitten = false) {
+  const [strip, column] = pastries[id]
+  const image = sheets.get(bitten ? bittenUrl : strip)!
+  const canvas = document.createElement('canvas')
+  canvas.width = side * (bitten ? 1 : 12)
+  canvas.height = side * (bitten ? 6 : 1)
+  const pen = canvas.getContext('2d')!
+  const source = image.naturalHeight / (bitten ? 6 : 1)
+  pen.drawImage(image, bitten ? column * source : 0, 0, bitten ? source : image.naturalWidth,
+    image.naturalHeight, 0, 0, canvas.width, canvas.height)
+  return canvas
+}
+
+// Keep only the current customer's pastry at close-up resolution.
+export function drawPastry(ctx: CanvasRenderingContext2D, sheets: Sprites, id: Pastry, ms: number,
+  pose: 'reel' | 'dance' | 'reaction' = 'reel') {
+  let strip: HTMLCanvasElement
+  const bitten = pose === 'reaction'
+  if (pose === 'reel') {
+    strip = strips.get(id) ?? raster(sheets, id, 180)
+    strips.set(id, strip)
+  } else {
+    if (closeUp?.id !== id) {
+      closeUp = { id, dance: raster(sheets, id, 384), reaction: raster(sheets, id, 384, true) }
+    }
+    strip = closeUp[pose]
+  }
+  const side = bitten ? strip.width : strip.height
+  const frame = bitten ? Math.floor(ms / 70) % 6 : Math.floor(ms / 50) % 12
+  ctx.save()
+  // Code brown's muffin faces the other way. Keep every bite on the right.
+  if (!bitten && id === 'chocolateMuffin') ctx.scale(-1, 1)
+  ctx.drawImage(strip, bitten ? 0 : frame * side, bitten ? frame * side : 0, side, side, -50, -50, 100, 100)
+  ctx.restore()
+}
 
 // Paint in a local 100 x 100 cell, centered at (0, 0). Resting art is frame zero.
 export function drawSymbol(ctx: CanvasRenderingContext2D, sheets: Sprites, id: SymbolId, step: number, pulse: number) {
