@@ -39,8 +39,8 @@ user changes. The project ignores `node_modules/` and `dist/`.
 
 ## Runtime and source map
 
-Independent npm project; Node.js 24; TypeScript ^7.0.2; Vite ^8.3.4;
-http-server ^14.1.1. Run commands from this directory. Use `npm ci` for a fresh
+This independent npm project uses Node.js 24, TypeScript ^7.0.2, Vite ^8.3.7,
+and http-server ^14.1.1. Run commands from this directory. Use `npm ci` for a fresh
 checkout, `npm run dev` for Vite, `npm test`, `npm run build`, then
 `npm run serve` for the last built dist on port 1234.
 Strict ES2022/DOM, bundler resolution, noEmit and allowImportingTsExtensions.
