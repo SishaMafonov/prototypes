@@ -1,5 +1,6 @@
 import type { WinTier } from './game'
 import { drawCinnamon, type Sprites } from './symbols'
+import { pourEndMs, pourFadeMs, pourImpactMs, pourStartMs, winSplashes } from './soundTiming'
 
 type Pen = CanvasRenderingContext2D
 const tau = Math.PI * 2
@@ -59,13 +60,14 @@ function splat(ctx: Pen, age: number, index: number, radius: number) {
 }
 
 // The splashes follow the two independent pivots from tools/pastries.mjs.
-function spray(ctx: Pen, ms: number, frame: number, intense: boolean) {
+function spray(ctx: Pen, ms: number, frame: number, tier: WinTier) {
   const phase = frame * tau / 12
   const sway = Math.sin(phase)
   const bob = Math.sin(phase * 2) * 2.8 - Math.abs(sway)
-  const count = intense ? hits.length : 5
-  for (let i = 0; i < count; i++) {
-    const age = ms - 860 - i * (intense ? 310 : 740)
+  const intense = tier === 'Mega Win'
+  const splashes = winSplashes[tier]
+  for (let i = 0; i < splashes.length; i++) {
+    const age = ms - splashes[i]
     const flight = intense ? 255 : 375
     if (age <= -flight) continue
     const [x, y, r] = hits[i]
@@ -159,19 +161,20 @@ const crown = new Path2D(`
 const foam = new Path2D('M-16 3 Q-12 0 -7 2 M-4 1 C2 -3 4 4 12 1')
 
 function pour(ctx: Pen, sheets: Sprites, frame: number, ms: number, top: number) {
-  glaze(ctx, sheets, frame, clamp((ms - 840) / 2700))
-  const width = 6.5 * (1 - clamp((ms - 3650) / 540))
-  if (!width || ms <= 400) return
-  const t = clamp((ms - 400) / 440)
+  const sinceImpact = ms - pourImpactMs
+  glaze(ctx, sheets, frame, clamp(sinceImpact / 2700))
+  const width = 6.5 * (1 - clamp((ms - pourFadeMs) / (pourEndMs - pourFadeMs)))
+  if (!width || ms <= pourStartMs) return
+  const t = clamp((ms - pourStartMs) / (pourImpactMs - pourStartMs))
   const end = top + (12 - top) * t * t
-  const x = 49 + 14 * Math.sin((ms - 840) / 370)
+  const x = 49 + 14 * Math.sin(sinceImpact / 370)
   const ribbon = new Path2D()
   ribbon.moveTo(50, top)
   ribbon.bezierCurveTo(50, top * .6 + end * .4, x - 3, end - 14 * t, x, end)
   ctx.strokeStyle = shadow
   ctx.lineWidth = width * 2.2
   ctx.stroke(ribbon)
-  const spread = clamp((ms - 840) / 170) * width / 6.5
+  const spread = clamp(sinceImpact / 170) * width / 6.5
   const pool = new Path2D()
   const transform = new DOMMatrix().translate(x, 14).scale(
     spread * (1 + .11 * Math.sin(ms / 90)), spread * (.9 + .1 * Math.cos(ms / 90)))
@@ -203,7 +206,7 @@ function pour(ctx: Pen, sheets: Sprites, frame: number, ms: number, top: number)
   ctx.lineWidth = 1.2 * spread
   ctx.stroke(shine)
   for (let i = 0; i < 12; i++) {
-    const p = ((ms - 840) / 590 + i * .38) % 1
+    const p = (sinceImpact / 590 + i * .38) % 1
     const side = i % 2 ? 1 : -1
     drop(ctx, x + side * p * (18 + i % 4 * 3), 12 - (13 + i % 3 * 6) * p * (1 - p) * 3,
       width * (.19 + i % 3 * .09) * (1 - p))
@@ -219,7 +222,7 @@ export function winBun(ctx: Pen, sheets: Sprites, tier: WinTier, ms: number, top
     pour(ctx, sheets, frame, ms, (top - 45) / 5)
   } else {
     drawCinnamon(ctx, sheets, frame, false)
-    spray(ctx, ms, frame, tier === 'Mega Win')
+    spray(ctx, ms, frame, tier)
   }
   ctx.restore()
 }

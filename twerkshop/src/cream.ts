@@ -2,6 +2,7 @@
 // numbers, so resizing or skipping an animation cannot change a round.
 import { SIDE } from './game'
 import { glint } from './featureTitle'
+import { creamFlight } from './soundTiming'
 
 type Pen = CanvasRenderingContext2D
 const tau = 2 * Math.PI
@@ -82,7 +83,7 @@ export function drawSpray(ctx: Pen, positions: readonly number[], progress: numb
 
   // A jet from the upper left breaks up into droplets as it lands.
   for (let i = 8; i >= 0; i--) {
-    const flight = (t - i * .023) / .34
+    const flight = (t - i * .023) / creamFlight
     if (flight < 0 || flight > 1) continue
     const px = -12 + (x + 12) * flight
     const py = y * flight - Math.min(105, y * .72) * flight * (1 - flight)
@@ -90,8 +91,8 @@ export function drawSpray(ctx: Pen, positions: readonly number[], progress: numb
     dot(ctx, px, py + 2, r + 1, '#c58787')
     dot(ctx, px, py, r, '#fffbee')
   }
-  if (t < .34) return
-  const impact = (t - .34) / .66
+  if (t < creamFlight) return
+  const impact = (t - creamFlight) / (1 - creamFlight)
   const spread = 1 - (1 - clamp(impact * 1.65)) ** 3
   icing(ctx, index, .29 + .71 * spread)
   dot(ctx, x, y, 23 * (1 - spread), '#fffdf6')

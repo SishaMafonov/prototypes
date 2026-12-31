@@ -1,5 +1,8 @@
 import './style.css'
 import './demo.css'
+import { music, prepareBonusMusic, setupAudio } from './audio'
+import { burstSound, openingSounds, winSounds } from './sound'
+import { sprayMs } from './soundTiming'
 import { avalanche, BET, evaluate, freeRolls, HIGH_SYMBOLS, scatterPositions, SIDE, startDemoRound, startRound, WEIGHTS, type BoardSymbol, type Brownie, type Creamy, type DemoFeature } from './game'
 import { drawAnticipation, dropLandings, scatterGlow, spinLandings } from './scatter'
 import { enterBonus } from './bonus'
@@ -20,7 +23,6 @@ const rim = 28
 const opening = SIDE * cell
 const size = opening + rim * 2
 const winMs = 2500
-const sprayMs = 5000
 const selectionMs = 3000
 const selectionStart = titleMs + sprayMs
 const creamLock = selectionStart + selectionMs
@@ -370,13 +372,14 @@ function start(sheets: Sprites) {
   }
 
   type Paint = (elapsed: number, progress: number) => void
-  type AnimationOptions = { steps?: number, overlay?: Paint }
-  function animate(ms: number, draw: Paint, { steps = 0, overlay = paintCream }: AnimationOptions = {}) {
+  type AnimationOptions = { steps?: number, overlay?: Paint, cues?: (elapsed: number) => void }
+  function animate(ms: number, draw: Paint, { steps = 0, overlay = paintCream, cues }: AnimationOptions = {}) {
     return new Promise<void>(resolve => {
       const startTime = performance.now()
       let lastStep = -1
       function frame(now: number) {
         const elapsed = Math.max(0, now - startTime)
+        cues?.(elapsed)
         if (elapsed >= ms) {
           resolve()
           return
@@ -399,11 +402,11 @@ function start(sheets: Sprites) {
     syncSparkles()
   }
 
-  async function celebrate(positions: number[], duration: number, steps: number) {
+  async function celebrate(positions: number[], duration: number, steps: number, cues?: AnimationOptions['cues']) {
     logo.classList.add('dancing')
     await animate(duration, (_, t) => {
       drawWin(sheets, positions, Math.floor(t * steps) % winSteps)
-    }, { steps })
+    }, { steps, cues })
     logo.classList.remove('dancing')
   }
 
@@ -412,6 +415,7 @@ function start(sheets: Sprites) {
     cream = []
     const brakeAt = creamy ? creamLock : codeBrown ? titleMs + sweepDuration(codeBrown) : 0
     const held = creamy?.positions ?? codeBrown?.paths.flatMap(path => path.positions) ?? []
+    const cues = openingSounds(creamy?.positions.length ?? 0, codeBrown, reducedMotion.matches)
     const title = (ms: number) => drawFeatureTitle(ctx, ms, !!codeBrown)
     if (creamy) status.textContent = `Creamy! Covering ${held.length} cells.`
     if (codeBrown) {
@@ -440,7 +444,7 @@ function start(sheets: Sprites) {
       if (brakeAt) {
         await animate(1000, drawHeld, { steps: 1, overlay: () => title(1000) })
         lockSelection()
-        await animate(600, drawHeld, { steps: 1 })
+        await animate(600, drawHeld, { steps: 1, cues: ms => cues(1000 + ms) })
       }
       await animate(200, drawHeld, { steps: 1 })
       return
@@ -455,6 +459,7 @@ function start(sheets: Sprites) {
       else if (creamy && ms >= selectionStart) drawSelection(creamy, (ms - selectionStart) / selectionMs)
       else if (codeBrown && ms >= titleMs) drawPaths(ctx, codeBrown, ms - titleMs, tileAt)
     }, {
+      cues,
       overlay: ms => {
         if (ms < 420 && previousCream.length) drawCream(ctx, previousCream, 1 - ms / 420)
         if (brakeAt && ms < titleMs) title(ms)
@@ -478,6 +483,7 @@ function start(sheets: Sprites) {
 
     const opening = feature ? startDemoRound(feature) : startRound()
     await playSpin(opening)
+    if (opening.creamy || opening.codeBrown) music('bakery')
     board = opening.board
 
     // Only the initial spin is charged. Each avalanche contributes to that round.
@@ -490,10 +496,12 @@ function start(sheets: Sprites) {
       status.textContent = `Won ${money(win)}. Round win ${money(roundWin)}.`
 
       // Play half as many frames to keep the original dance and pulse speed.
-      await celebrate(positions, winMs, reducedMotion.matches ? 1 : winSteps * 1.5)
+      const still = reducedMotion.matches
+      await celebrate(positions, winMs, still ? 1 : winSteps * 1.5, winSounds(positions.length, still))
       // Pop winning borders with their symbols. No refill inherits a used border.
       const coated = cream
       cream = cream.filter(i => !positions.includes(i))
+      burstSound(coated.length > cream.length)
       if (!reducedMotion.matches) await animate(420, (_, t) => drawBurst(positions, t, coated))
 
       const refill = avalanche(board, positions)
@@ -513,6 +521,7 @@ function start(sheets: Sprites) {
     const cakes = scatterPositions(board)
     const rolls = freeRolls(cakes.length)
     if (rolls) {
+      void prepareBonusMusic()
       status.textContent = `${cakes.length} Scatters. You won ${rolls} free rolls!`
       if (!reducedMotion.matches) await celebrate(cakes, 1500, winSteps)
     }
@@ -568,6 +577,7 @@ function start(sheets: Sprites) {
   setBusy(false)
 }
 
+setupAudio()
 loadSprites().then(start).catch(error => {
   console.error(error)
   document.querySelector('main')!.textContent = 'Could not load the bakery symbols. Please reload.'

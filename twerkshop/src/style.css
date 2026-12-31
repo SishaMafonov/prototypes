@@ -72,6 +72,54 @@ button:focus-visible {
   outline-offset: 3px;
 }
 
+/* The same control stays in the corner when a modal makes the page inert. */
+body:has(dialog[open]) > .sound-toggle { visibility: hidden; }
+
+.sound-toggle {
+  position: fixed;
+  z-index: 2;
+  top: calc(env(safe-area-inset-top) + clamp(8px, 2vmin, 22px));
+  right: calc(env(safe-area-inset-right) + clamp(8px, 2vmin, 22px));
+  width: clamp(44px, 7vmin, 66px);
+  aspect-ratio: 1;
+  color: #fffbd8;
+  border-radius: 50%;
+}
+
+.sound-toggle svg {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10%;
+  border: 3px solid #ffcf5c;
+  border-radius: 50%;
+  background: linear-gradient(#85ffeb, #08aaa9 43%, #00878c 49%, #004863);
+  box-shadow: 0 0 0 2px #41122e, 0 4px 0 2px #66102f, 0 6px 6px #270a2980,
+    inset 0 0 0 2px #41122e, inset 0 5px #fffbd57d;
+}
+
+#sound-icon { filter: drop-shadow(0 2px #41122e); }
+
+.sound-toggle[aria-pressed="false"] svg {
+  --waves: none;
+  --cross: inline;
+  background: linear-gradient(#ed7990, #9e3059 43%, #771b46 49%, #40132c);
+}
+
+.sound-toggle:hover { filter: brightness(1.12); }
+.sound-toggle:active { transform: translateY(2px); }
+
+/* Clear the logo and reel frame on small screens, keeping a 44px tap target. */
+@media (max-width: 375px) {
+  .sound-toggle {
+    top: env(safe-area-inset-top);
+    right: env(safe-area-inset-right);
+    padding: 5px;
+    outline-offset: -2px;
+  }
+  .sound-toggle svg { border-width: 2px; }
+}
+
 .board {
   width: min(94cqw, 84cqh);
   aspect-ratio: 1;
@@ -230,7 +278,7 @@ dd {
 
 #big-win::backdrop { background: transparent; }
 
-#big-win button {
+#big-win .skip {
   display: grid;
   place-items: center;
   width: 100%;

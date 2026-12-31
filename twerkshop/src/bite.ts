@@ -1,11 +1,11 @@
 import { drawPastry, type Sprites } from './symbols'
 import type { Pastry } from './bonusRules'
+import { biteImpactMs, cryMs } from './soundTiming'
 
 type Paint = string | CanvasGradient
 const ink = '#391329'
 const cream = '#fff8d4'
 const tau = Math.PI * 2
-const impact = 1800
 const clamp = (x: number) => Math.min(1, Math.max(0, x))
 function ease(t: number) {
   const u = clamp(t)
@@ -26,7 +26,7 @@ const jam = new Path2D('M-28 1 C-21 -12 -15 -3 -12 -11 C-13 -32 2 -30 4 -14 C6 -
 /** One five-second comic cutaway in 800 × 600 logical units. */
 export function drawBite(ctx: CanvasRenderingContext2D, sheets: Sprites, id: Pastry, ms: number, female: boolean) {
   if (ms <= 0 || ms >= 5000) return
-  const since = ms - impact
+  const since = ms - biteImpactMs
   const bitten = since >= 0
   const enter = ease(ms / 430)
   const exit = ease((ms - 4340) / 660)
@@ -230,9 +230,9 @@ export function drawBite(ctx: CanvasRenderingContext2D, sheets: Sprites, id: Pas
   }
 
   function lettering() {
-    const yelp = since > 650
+    const yelp = ms > cryMs
     const word = yelp ? 'YOW!' : 'CHOMP!'
-    const age = since - (yelp ? 650 : 0)
+    const age = yelp ? ms - cryMs : since
     const scale = Math.min(1, age / 110) * (1 + .18 * Math.sin(age / 64) * Math.exp(-age / 400))
     ctx.save()
     ctx.translate(yelp ? 236 : 363, yelp ? 510 : 117)

@@ -1,6 +1,7 @@
 import { BONUS_SIDE, PASTRIES, type BonusRoll, type MenuPrize, type Pastry } from './bonusRules'
 import { drawFrame } from './frame'
 import { drawPastry, type Sprites } from './symbols'
+import { countedAt, launchMs, pastryFlightMs, spinAt, stopMs } from './soundTiming'
 
 const flavors = {
   chocoDonut:      { name: 'Chocolate Doughnut', colors: ['#ffda82', '#f34e35', '#ac1840'] },
@@ -12,16 +13,6 @@ const flavors = {
 export const menu = PASTRIES.map(id => ({ id, ...flavors[id] }))
 export const money = (cents: number) => (cents / 100).toFixed(2)
 export const prizeLabel = (prize: MenuPrize) => prize.kind === 'cash' ? money(prize.value) : '×' + prize.value
-
-// Timing is independent of the number of matches. The last pastry takes the
-// same amount of time to reach the drum on a full board as on a small win.
-const spinAt = 1350
-export const stopMs = spinAt + 1930
-const collectAt = stopMs + 580
-const flight = 550
-const stagger = 700
-const countedAt = collectAt + stagger + flight
-export const rollMs = countedAt + 670
 
 type Pen = CanvasRenderingContext2D
 type Paint = string | CanvasGradient
@@ -249,7 +240,7 @@ function drawGrid(ctx: Pen, sheets: Sprites, roll: BonusRoll, ms: number, dance:
       const x = col * 100 + 50
       const y = (row + drop) * 100 + 50
       const picked = id === roll.picked && ms >= stopMs
-      if (picked && ms > launchTime(roll, roll.matches.indexOf(index))) continue
+      if (picked && ms > launchMs(roll.matches.indexOf(index), roll.matches.length)) continue
       const wiggle = dance >= spinAt && dance < spinAt + 1200
       tile(ctx, sheets, id, x, y, picked || wiggle ? dance : 0, picked)
       if (!picked && ms >= stopMs) box(ctx, x - 50, y - 50, 100, 100, 0, '#33032988')
@@ -258,17 +249,13 @@ function drawGrid(ctx: Pen, sheets: Sprites, roll: BonusRoll, ms: number, dance:
   ctx.restore()
 }
 
-function launchTime(roll: BonusRoll, index: number) {
-  return collectAt + stagger * index / Math.max(1, roll.matches.length - 1)
-}
-
 function collect(ctx: Pen, sheets: Sprites, roll: BonusRoll, ms: number, dance: number, dx: number, dy: number) {
   const prize = roll.prizes[roll.picked]
   const cash = prize.kind === 'cash'
   const label = prizeLabel(prize)
   let count = 0
   roll.matches.forEach((index, i) => {
-    const t = clamp((ms - launchTime(roll, i)) / flight)
+    const t = clamp((ms - launchMs(i, roll.matches.length)) / pastryFlightMs)
     if (!t) return
     if (t === 1) {
       count++

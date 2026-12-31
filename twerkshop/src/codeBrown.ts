@@ -1,15 +1,13 @@
 import { SIDE, type Brownie, type CodeBrown } from './game'
 import { glint } from './featureTitle'
 import { drawChocolateMuffin, type Sprites } from './symbols'
+import { brownieRevealMs, sweepEntranceMs, sweepStaggerMs, sweepStepMs } from './soundTiming'
 
-const entrance = 440
-const stepMs = 650
-const stagger = 170
 const clamp = (x: number) => Math.min(1, Math.max(0, x))
-const progress = (ms: number, path: number) => (ms - path * stagger - entrance) / stepMs
+const progress = (ms: number, path: number) => (ms - path * sweepStaggerMs - sweepEntranceMs) / sweepStepMs
 
 export function sweepDuration(feature: CodeBrown) {
-  return entrance + SIDE * stepMs + (feature.paths.length - 1) * stagger + 180
+  return sweepEntranceMs + SIDE * sweepStepMs + (feature.paths.length - 1) * sweepStaggerMs + 180
 }
 
 // The reel layer stays under the dividers. Each brownie pops into place
@@ -22,7 +20,7 @@ export function drawPaths(ctx: CanvasRenderingContext2D, feature: CodeBrown, ms:
       ctx.save()
       if (feature.vertical) ctx.transform(0, 1, 1, 0, 0, 0)
       ctx.translate(0, symbol.line * 100)
-      ctx.globalAlpha = clamp((ms - path * stagger) / 200)
+      ctx.globalAlpha = clamp((ms - path * sweepStaggerMs) / 200)
       ctx.fillStyle = '#48132894'
       ctx.fillRect(0, 0, 500, 100)
       ctx.strokeStyle = '#ffd75f'
@@ -41,7 +39,7 @@ export function drawPaths(ctx: CanvasRenderingContext2D, feature: CodeBrown, ms:
       ctx.restore()
     }
     positions.forEach((index, i) => {
-      const t = clamp((distance - i - .23) / .55)
+      const t = clamp((ms - brownieRevealMs(path, i)) / (sweepStepMs * .55))
       if (!t) return
       const col = index % SIDE
       const row = Math.floor(index / SIDE)
@@ -65,7 +63,7 @@ export function drawMuffins(ctx: CanvasRenderingContext2D, sheets: Sprites, feat
   ctx.save()
   ctx.imageSmoothingEnabled = true
   feature.paths.forEach(({ symbol }, path) => {
-    const age = ms - path * stagger
+    const age = ms - path * sweepStaggerMs
     const distance = Math.max(0, progress(ms, path))
     if (age <= 0 || distance >= SIDE) return
     const beat = distance * Math.PI * 2

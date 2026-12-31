@@ -4,6 +4,20 @@ Run `npm ci` and `npm run dev` from this directory using the Node version in
 [`.nvmrc`](.nvmrc). Use `npm test` for the rules and `npm run build` for the
 TypeScript check and Vite bundle.
 
+## Sound
+
+Music starts on the first click, tap or keyboard activation. The speaker in
+the upper right mutes music and effects together, including during free rolls
+and win presentations. The browser remembers this setting when local storage
+is available. Switching tabs pauses the audio.
+
+The base guitar and Code brown beat loop together at 96 BPM. Creamy lifts the
+tempo and the bonus has a separate 112 BPM guitar track. The game loads that
+track on bonus entry. Animation clocks drive effects in [sound.ts](src/sound.ts)
+using [shared timings](src/soundTiming.ts). Keep the music and effects in
+[`src/assets/audio/`](src/assets/audio/). Missing clips leave play and payouts
+unaffected.
+
 ## GitHub Pages
 
 Run `npm run build:pages` from `twerkshop/` to rebuild [docs/ts](../docs/ts/)
