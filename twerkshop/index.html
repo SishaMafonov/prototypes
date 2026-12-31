@@ -8,6 +8,15 @@
     <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
+    <button class="sound-toggle" type="button" aria-label="Game sound" aria-pressed="true">
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <g id="sound-icon" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 15H11L19 8V32L11 25H5Z" fill="currentColor"/>
+          <path d="M25 14Q31 20 25 26M30 9Q41 20 30 31" style="display: var(--waves, inline)"/>
+          <path d="M25 15L35 25M25 25L35 15" style="display: var(--cross, none)"/>
+        </g>
+      </svg>
+    </button>
     <main aria-label="Twerkshop">
       <div class="stage">
         <svg class="game-logo" viewBox="-4 35 108 44" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">
@@ -65,7 +74,10 @@
     </main>
     <dialog id="big-win" aria-labelledby="win-title">
       <h1 id="win-title" class="sr-only"></h1>
-      <button type="button" aria-label="Skip win animation" autofocus><canvas aria-hidden="true"></canvas></button>
+      <button class="skip" type="button" aria-label="Skip win animation" autofocus><canvas aria-hidden="true"></canvas></button>
+      <button class="sound-toggle" type="button" aria-label="Game sound" aria-pressed="true">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><use href="#sound-icon"/></svg>
+      </button>
     </dialog>
     <dialog id="demo-picker" aria-labelledby="demo-title" aria-describedby="demo-note" closedby="any">
       <button type="button" class="dismiss" aria-label="Close demo">×</button>
@@ -131,6 +143,9 @@
         <div class="bonus-cake" aria-hidden="true"></div>
         <button id="continue" type="button" autofocus>Continue</button>
       </div>
+      <button class="sound-toggle" type="button" aria-label="Game sound" aria-pressed="true">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><use href="#sound-icon"/></svg>
+      </button>
     </dialog>
     <section id="bonus-game" aria-labelledby="bonus-heading" hidden>
       <h1 id="bonus-heading" tabindex="-1">

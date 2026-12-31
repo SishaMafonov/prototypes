@@ -1,9 +1,12 @@
 import './bonus.css'
+import { music } from './audio'
+import { biteSounds, drumSounds } from './sound'
 import { BET } from './game'
 import { bonusWin, collect, rollBonus, type BonusTotals } from './bonusRules'
 import { drawBite } from './bite'
 import { showBigWin } from './bigWin'
-import { drawRoll, fitCanvas, menu, money, prizeLabel, rollMs, stopMs } from './bonusView'
+import { drawRoll, fitCanvas, menu, money, prizeLabel } from './bonusView'
+import { rollMs, stopMs } from './soundTiming'
 import type { Sprites } from './symbols'
 
 const base = document.querySelector('main')!
@@ -58,6 +61,7 @@ function animate(duration: number, draw: (elapsed: number) => void) {
 
 export async function enterBonus(rolls: number, baseWin: number, sheets: Sprites, credit: (bonus: number) => void) {
   await award(String(rolls))
+  music('bonus')
   base.inert = true
   // The stats sit between Demo and Spin. Keep their place while the bonus uses them.
   const footer = stats.parentNode!
@@ -101,7 +105,9 @@ export async function enterBonus(rolls: number, baseWin: number, sheets: Sprites
     let announced = false
     let lastTime = -1
     let landed = 0
+    const drum = drumSounds(roll.matches.length, still)
     await animate(still ? 1300 : rollMs, elapsed => {
+      drum(elapsed)
       const time = still ? (elapsed < 450 ? 1300 : elapsed < 900 ? stopMs : rollMs) : elapsed
       if (time === lastTime) return
       lastTime = time
@@ -134,7 +140,9 @@ export async function enterBonus(rolls: number, baseWin: number, sheets: Sprites
     }
     overlay.hidden = false
     const woman = (rolls - left) % 2 === 1
+    const reaction = biteSounds(roll.picked, woman, still)
     await animate(still ? 1100 : biteMs, elapsed => {
+      reaction(elapsed)
       const time = still ? 2800 : elapsed
       overlay.style.opacity = String(Math.min(1, time / 320, (biteMs - time) / 490))
       const ctx = fitCanvas(bite, 800, 600)
@@ -153,6 +161,7 @@ export async function enterBonus(rolls: number, baseWin: number, sheets: Sprites
     ? (totals.cash ? `${money(totals.cash)} + ${scaled}` : scaled)
     : `${money(totals.cash)} CASH`
   await award(money(prize), equation)
+  music('bakery')
   footer.insertBefore(stats, next)
   stage.hidden = true
   base.inert = false

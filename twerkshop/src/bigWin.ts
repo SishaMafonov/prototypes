@@ -1,4 +1,6 @@
 import { winTier, type WinTier } from './game'
+import { bigWinMix } from './audio'
+import { bigWinSounds } from './sound'
 import type { Sprites } from './symbols'
 import { fitCanvas, money } from './bonusView'
 import { glint } from './featureTitle'
@@ -7,7 +9,7 @@ import { winBun } from './winBun'
 type Pen = CanvasRenderingContext2D
 const dialog = document.querySelector<HTMLDialogElement>('#big-win')!
 const canvas = dialog.querySelector('canvas')!
-const skip = dialog.querySelector('button')!
+const skip = dialog.querySelector<HTMLButtonElement>('.skip')!
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
 const duration = 5000
 const tau = 2 * Math.PI
@@ -187,10 +189,12 @@ export async function showBigWin(amount: number, sheets: Sprites) {
   if (!tier) return
   dialog.querySelector('#win-title')!.textContent = `${tier}! ${money(amount)}`
   dialog.showModal()
+  const cues = bigWinSounds(tier, reduced.matches)
   await new Promise<void>(resolve => {
     const start = performance.now()
     let animation = 0
     function finish() {
+      bigWinMix(false)
       cancelAnimationFrame(animation)
       skip.onclick = dialog.oncancel = null
       dialog.close()
@@ -207,6 +211,7 @@ export async function showBigWin(amount: number, sheets: Sprites) {
       const ms = Math.max(0, now - start)
       const still = reduced.matches
       if (ms >= (still ? 1100 : duration)) return finish()
+      cues(ms)
       // Repaint a reduced-motion still only if the viewport changes.
       if (!still || stillWidth !== canvas.clientWidth || stillHeight !== canvas.clientHeight) {
         paint(sheets, tier, amount, still ? 4250 : ms)

@@ -71,7 +71,7 @@
   transform: rotate(-5deg);
 }
 
-#bonus-intro button {
+#continue {
   font: inherit;
   color: #fffad1;
   background: linear-gradient(#ff8d8a, #fa2f62 44%, #da0e4c 50%, #ae0744);
@@ -84,9 +84,6 @@
   paint-order: stroke fill;
   line-height: 1;
   padding: .33em 1em .45em;
-}
-
-#bonus-intro #continue {
   position: absolute;
   font-size: 6.7cqw;
   bottom: 3.8%;
@@ -107,11 +104,11 @@
   margin-left: .27em;
 }
 
-#bonus-intro button:hover {
+#continue:hover {
   filter: brightness(1.13);
 }
 
-#bonus-intro button:active {
+#continue:active {
   transform: translateY(3px);
 }
 
